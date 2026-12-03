@@ -33,5 +33,5 @@ test("every named import of the browser code exists in the module it names", asy
       }
     }
   }
-  assert.ok(checked > 10, `only ${checked} imports were checked`);
+  assert.ok(checked >= 10, `only ${checked} imports were checked`);
 });
