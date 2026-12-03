@@ -63,6 +63,7 @@ export const WEIGHTS = Object.freeze({
   // Shanei's composition checker, read on the team a pick leaves: a rule it breaks, a piece it still lacks,
   // and a documented duo in the team (the draft is built on one). Each is a cost or a gain of the pick.
   shaneiBad: 10,
+  threat: 100, // one pick of the other side is enough to break a rule of ours (sp-48), or the same done to them
   breach: 100, // a pick that leaves a rule of Shanei broken, or that no free champion can mend: ranked after every other pick
   shaneiTodo: 1,
   shaneiDuo: 16,
@@ -80,6 +81,9 @@ const POOL_PER_ROLE = 3;
 const REPLIES = 20;
 // How many open roles the exact completion looks at, and the checker calls it may spend on one pick.
 const COMPLETION_ROLES = 2;
+// With this many open roles or fewer, a pick is judged as the finished draft will be: every need at full weight, after
+// every reply of the other side, and nothing else.
+const ENDGAME_ROLES = 1;
 const COMPLETION_CAP = 6000;
 // With picks and bans still to come, a composition needs this many separate ways to be completed without a broken rule.
 const COMPLETION_SPARE = 4;
@@ -402,6 +406,13 @@ function completion(own, open, taken, enemy, { links, champions }) {
   return { ways, duo, short: wanted - ways };
 }
 
+/** The broken rules of a composition against another one. */
+function brokenBy(own, enemy, { links, champions }) {
+  if (!links.index || !own.length) return 0;
+  const items = compositionStatus(asTeam(own), asTeam(enemy), links.index, { profiles: champions })?.items ?? [];
+  return items.filter((item) => item.state === "bad").length;
+}
+
 /** The reasons of one candidate: what its pick changes for its team, term by term. */
 function reasonsFor(candidate, own, enemy, ctx) {
   const { links = NO_LINKS, champions, needsScale = 1 } = ctx;
@@ -447,9 +458,10 @@ function round(value) {
  * names; `flexRoles` the roles a champion could still take, for the uncertain picks.
  */
 export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, flexRoles = {}, limit = 5, role = null } = {}) {
-  const ctx = { champions, links, needsScale: needsScaleOf(picks) };
   const state = stateOf(picks, bans, flexRoles);
   const mine = state[side];
+  const endgame = mine.open.length <= ENDGAME_ROLES;
+  const ctx = { champions, links, needsScale: endgame ? 1 : needsScaleOf(picks) };
   const theirs = state[side === "blue" ? "red" : "blue"];
   const lockFamily = lockFamilyOf(mine, theirs, state.taken, links);
   // The blind pick is chosen on its flexibility alone: the needs of an empty draft weigh nothing.
@@ -474,7 +486,7 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
     let worst = Infinity;
     const taken = new Set([...state.taken, c.name]);
     // The worst reply: the replies of the strongest kind, and every reply that punishes this champion.
-    const replies = replyEntries.filter((e) => e.name !== c.name && (strongest.has(e.name) || links.counter(c.name, e.name) < 0));
+    const replies = replyEntries.filter((e) => e.name !== c.name && (endgame || strongest.has(e.name) || links.counter(c.name, e.name) < 0));
     if (!replies.length) worst = standing(ownAfter, theirs.members, ctx);
     for (const reply of replies) worst = Math.min(worst, standing(ownAfter, [...reply.members, reply.member], ctx));
     const reasons = reasonsFor({ name: c.name, role: c.role }, mine.members, theirs.members, ctx);
@@ -490,20 +502,28 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
     const check = blindPhase ? { total: 0, bad: [] } : checkTerm(ownAfter, theirs.members, ctx);
     if (check.total) reasons.push({ rule: "check", with: check.bad, saved: check.total });
     // A pick that breaks a rule of Shanei, or leaves one that no free champion can mend, is ranked after the others.
+    // A pick that opens a hole one enemy pick is enough to use, and a pick that uses such a hole of theirs.
+    const alone = [{ name: c.name, role: c.role }];
+    const calm = brokenBy(alone, [], ctx);
+    const exposed = replyEntries.some((e) => e.name !== c.name && brokenBy(alone, [e.member], ctx) > calm);
+    const punishes = theirs.members.length > 0 && brokenBy(theirs.members, ownAfter, ctx) > brokenBy(theirs.members, mine.members, ctx);
+    const threat = blindPhase ? (exposed ? -WEIGHTS.threat : 0) : WEIGHTS.threat * (Number(punishes) - Number(exposed));
     let breach = !blindPhase && (check.bad.length > 0 || !structuralOk(c, c, state.taken, links, champions, theirs.members)) ? WEIGHTS.breach : 0;
     if (!blindPhase && !breach && links.index && openAfter.length <= COMPLETION_ROLES) {
       const reach = completion(ownAfter, openAfter, taken, theirs.members, ctx);
       breach = !reach.ways ? WEIGHTS.breach : (reach.duo ? 0 : WEIGHTS.noDuo) + WEIGHTS.spare * (reach.short ?? 0);
     }
     const score = blindPhase
-      ? family.saved + 0.1 * flex
-      : worst + flex + family.saved + answer + pull + check.total - breach;
+      ? family.saved + 0.1 * flex + threat
+      : endgame
+      ? worst + check.total - breach + threat
+      : worst + flex + family.saved + answer + pull + check.total - breach + threat;
     // The team's value right after the pick: the completion's pool also takes the picks that fix a need now.
     const value = blindPhase ? 0 : valueOf(ownAfter, theirs.members, ctx);
     return { champion: c.name, role: c.role, score: round(score), value, reasons, ownAfter, openAfter, taken };
   });
   // The completion: each option is judged on the team it can still become, from the best options of each role.
-  if (!blindPhase && options.length) {
+  if (!blindPhase && options.length && mine.open.length > 1) {
     const byScore = [...options].sort((a, b) => b.score - a.score);
     // The pool: the best of each role by score, and the best of each role by the value of the team it leaves.
     const pool = new Map();
