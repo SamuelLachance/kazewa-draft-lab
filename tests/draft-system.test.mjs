@@ -233,3 +233,8 @@ test("a champion picked without a role gives its role to a pick that needs it, w
     assert.equal(pick.role, held, `${only} takes ${held}, Maokai moves to the other role`);
   }
 });
+
+test("the duos of the combo table of the course are documented duos: Leona and Brand", () => {
+  assert.equal(links.strong("Brand", "Leona"), true);
+  assert.ok(links.partners("Brand").includes("Leona"));
+});

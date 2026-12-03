@@ -4,7 +4,7 @@
  * champion cards), and the counters he named (his champion cards). Built once.
  *
  *   combo(a, b)    +1 a good duo, -1 a bad duo, 0 nothing said
- *   strong(a, b)   a good duo that Shanei or Kazewa documented as a combo (a rule of topic "combo")
+ *   strong(a, b)   a good duo that Shanei or Kazewa documented as a combo (a rule of topic "combo", or the combo table of the course)
  *   partners(a)    the champions a is a documented good duo with
  *   counter(a, b)  +1 a is good against b, -1 a is bad against b (b punishes a), 0 nothing said
  *   families(a)    the families of a champion, as the method names them
@@ -24,7 +24,7 @@ export function buildLinks({ method = null, cards = null, relations = null }) {
   for (const pair of method?.pairs ?? []) {
     if (!pair.a || !pair.b || pair.a === pair.b) continue;
     combos.set(key(pair.a, pair.b), pair.good ? 1 : -1);
-    if (pair.good && method?.rules?.[pair.rule]?.topic === "combo") documented.add(key(pair.a, pair.b));
+    if (pair.good && (pair.origin === "course" || method?.rules?.[pair.rule]?.topic === "combo")) documented.add(key(pair.a, pair.b));
   }
 
   const counters = new Map();
