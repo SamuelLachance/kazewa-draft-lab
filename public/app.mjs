@@ -1075,6 +1075,7 @@ function renderCoachGrid() {
   const query = foldChampion(coachQuery);
   const lane = coachLane === "all" ? null : coachLane;
   const done = !currentStep(coach);
+  const picking = currentStep(coach)?.action === "pick";
   const taken = coachTaken();
   const board = scoreboard(coach, coachBrain, { role: query ? null : lane });
   // A typed name is looked for among every champion. Under a lane filter it takes that lane's
@@ -1100,7 +1101,7 @@ function renderCoachGrid() {
     .map((row) => {
       const name = row.champion;
       const rank = place.get(name) ?? null;
-      const blocked = done || taken.has(name);
+      const blocked = done || taken.has(name) || (picking && row.score === null); // no free lane of 1% or more
       const score = row.score === null ? "" : formatScore(row.score);
       const label = [name, rank ? `rang ${rank}` : "", score ? `score ${score}` : "", row.role ? ROLE_LABEL[row.role] : ""]
         .filter(Boolean)

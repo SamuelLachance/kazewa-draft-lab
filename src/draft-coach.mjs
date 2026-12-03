@@ -13,6 +13,7 @@ import { compositionStatus, FAMILY_FR, indexMethod, stepBrief } from "./method.m
 import { theoryContext } from "./theory.mjs";
 import { systemPickRows } from "./draft-system/coach.mjs";
 import { LANES } from "./lanes.mjs";
+import { reseat } from "./seating.mjs";
 import { buildLinks } from "./draft-system/links.mjs";
 
 // Blue opens bans and the first pick. Red opens the second ban phase and the last pick.
@@ -356,35 +357,29 @@ export function applyAction(session, champion, role = null, context = null, plan
     next.log.push({ action: "ban", side: step.side, champion: name, role: null });
     return next;
   }
-  let assigned = ROLES.includes(role) ? role : inferPickRole(session, name, context, plan);
-  if (!assigned) throw new Error("Aucun rôle habituel n’est libre pour ce champion.");
-  // The role is held by a champion picked without one: that champion moves to another of its roles that
-  // is still free, so a pick never waits for a role a flexible champion can give up.
-  if (next.picks[step.side][assigned]) {
-    const holder = next.picks[step.side][assigned];
-    const entry = next.log.find((e) => e.action === "pick" && e.side === step.side && e.champion === holder);
-    const free = entry && !entry.explicit ? (entry.flex ?? []).find((r) => r !== assigned && !next.picks[step.side][r]) : undefined;
-    if (free) {
-      next.picks[step.side][free] = holder;
-      entry.role = free;
-      next.picks[step.side][assigned] = null;
-    } else if (ROLES.includes(role)) {
-      // The role asked for is held for good: the pick takes the role the system infers, if it is free.
-      assigned = inferPickRole(session, name, context, plan);
-    }
+  // A champion only plays the lanes of its table. A pick made without a role can still move to another of its
+  // lanes, so the team is rearranged when the new pick needs a role that one of them holds.
+  const own = (n) => next.log.find((e) => e.action === "pick" && e.side === step.side && e.champion === n);
+  const lanesOf = (n) => (own(n)?.explicit ? [own(n).role] : (own(n)?.flex ?? []));
+  const lanes = LANES[name] ?? ROLES;
+  const seatFor = (r) => (lanes.includes(r) ? reseat(next.picks[step.side], lanesOf, r) : null);
+  const explicit = Boolean(seatFor(role));
+  const inferred = explicit ? role : inferPickRole(session, name, context, plan);
+  const assigned = [inferred, ...lanes].find((r) => r && seatFor(r));
+  if (!assigned) throw new Error("Aucune lane de ce champion n’est libre.");
+  next.picks[step.side] = { ...next.picks[step.side], ...seatFor(assigned) };
+  for (const r of ROLES) {
+    const entry = next.picks[step.side][r] && own(next.picks[step.side][r]);
+    if (entry) entry.role = r;
   }
-  if (!assigned || next.picks[step.side][assigned])
-    throw new Error("Aucun rôle habituel n’est libre pour ce champion.");
   next.picks[step.side][assigned] = name;
-  // The roles the champion could still take on this side: a pick made without a role stays uncertain.
-  const openBefore = ROLES.filter((r) => !session.picks[step.side][r]);
   next.log.push({
     action: "pick",
     side: step.side,
     champion: name,
     role: assigned,
-    explicit: ROLES.includes(role),
-    flex: (LANES[name] ?? []).filter((r) => openBefore.includes(r)),
+    explicit,
+    flex: [...lanes],
   });
   return next;
 }

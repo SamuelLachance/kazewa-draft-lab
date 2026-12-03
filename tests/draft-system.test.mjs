@@ -183,12 +183,12 @@ test("the blind pick is chosen on its families and roles, not on the needs of an
   for (const option of options.slice(0, 5)) assert.ok(links.families(option.champion).size >= 2, `${option.champion} opens several families`);
 });
 
-test("a champion whose usual roles are all taken is still offered: the system guesses an open role for it", () => {
-  // Xin Zhao takes the jungle and Morgana the support: Maokai plays neither, so it is guessed in an open role.
+test("a champion whose lanes are all taken is not offered", () => {
   const picks = { blue: team(null, "Xin Zhao", null, null, "Morgana"), red: {} };
-  const maokai = bestPick(picks, "blue", { champions, links, limit: 1000 }).filter((o) => o.champion === "Maokai");
-  assert.equal(maokai.length, 1, "one entry for Maokai");
-  assert.ok(["top", "mid", "bot"].includes(maokai[0].role), `Maokai is guessed in an open role, not ${maokai[0].role}`);
+  const options = bestPick(picks, "blue", { champions, links, limit: 1000 });
+  assert.ok(options.length > 0);
+  assert.ok(options.every((o) => LANES[o.champion].includes(o.role)), "only lanes of the table");
+  assert.ok(!options.some((o) => o.champion === "Maokai"), "Maokai plays neither top, mid nor bot in the fixture");
 });
 
 test("a documented duo is worth taking: after Nocturne, its duo partners are near the top of the board", () => {

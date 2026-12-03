@@ -1,0 +1,32 @@
+name: Mettre à jour les lanes (LoLalytics)
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: lanes
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts
+      - run: node scripts/update-lanes.mjs
+      - run: npm test
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/lanes.mjs
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Lanes: daily LoLalytics update"
+          git pull --rebase origin main
+          git push
+          # A push made with this token does not start the Pages workflow: it is started here.
+          gh workflow run pages.yml --ref main

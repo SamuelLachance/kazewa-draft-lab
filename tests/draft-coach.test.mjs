@@ -513,11 +513,21 @@ test("a pick made without a role stays flexible: a later pick for its role moves
   session = applyAction(session, "Galio", "mid", ctx);
   session = applyAction(session, "Ashe", "bot", ctx);
   assert.equal(currentStep(session).side, "blue");
-  session = applyAction(session, "Xin Zhao", first, ctx);
-  assert.equal(session.picks.blue[first], "Xin Zhao", "the role asked for is taken");
+  const only = Object.keys(LANES).find((n) => LANES[n].length === 1 && LANES[n][0] === first && n !== "Maokai");
+  session = applyAction(session, only, first, ctx);
+  assert.equal(session.picks.blue[first], only, "the role asked for is taken");
   assert.equal(session.picks.blue[other], "Maokai", "Maokai moved to its other role");
   const replay = undo(session);
   assert.equal(replay.picks.blue[other], "Maokai", "undo replays the move");
+});
+
+test("a champion whose lanes are all held for good is refused, even in a role asked for", () => {
+  const ctx = context();
+  let session = createSession("first");
+  for (const ban of ["Ahri", "Lux", "Zed", "Yone", "Pantheon", "Jinx"]) session = applyAction(session, ban, null, ctx);
+  for (const [name, role] of [["Thresh", "sup"], ["Ornn", "top"], ["Galio", "mid"]]) session = applyAction(session, name, role, ctx);
+  assert.throws(() => applyAction(session, "Janna", "top", ctx));
+  assert.equal(scoreboard(session, ctx).find((row) => row.champion === "Janna").score, null);
 });
 
 test("a click without a role puts the champion in its usual role, an explicit role wins, an undo replays the log", () => {

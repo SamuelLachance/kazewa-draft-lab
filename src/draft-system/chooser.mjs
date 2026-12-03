@@ -24,6 +24,7 @@
  * weights below are the only numbers that are not in the knowledge base.
  */
 import { LANES } from "../lanes.mjs";
+import { reseat } from "../seating.mjs";
 import { teamVector } from "./profile.mjs";
 import { RULES, violations } from "./rules.mjs";
 import { buildLinks } from "./links.mjs";
@@ -135,6 +136,7 @@ export function stateOf(picks, bans = [], flexRoles = {}) {
     for (const member of members) {
       const roles = flexRoles[member.name];
       if (!roles || roles.length < 2) continue;
+      member.lanes = roles;
       const possible = roles.filter((role) => open.includes(role) || role === member.role);
       if (possible.length >= 2) member.flex = possible;
     }
@@ -294,16 +296,24 @@ export function standing(me, them, ctx) {
 }
 
 /**
- * The legal candidates for a side: free champions, in an open role of their lane table.
- * A champion whose lane roles are all taken is not refused: the system guesses where it
- * plays, and offers it in each open role; its best role is the guess.
+ * The legal candidates for a side: free champions, in the roles of their lane table only. A role held by a
+ * flexible pick counts when the team can be rearranged: `members` is the team once it is.
  */
-function candidates(open, taken) {
+function candidates(side, taken) {
+  const held = Object.fromEntries(side.members.map((m) => [m.role, m.name]));
+  const byName = new Map(side.members.map((m) => [m.name, m]));
+  const lanesOf = (name) => byName.get(name).lanes ?? [byName.get(name).role];
+  const seats = new Map();
+  for (const role of ROLES) {
+    const next = reseat(held, lanesOf, role);
+    if (!next) continue;
+    const members = ROLES.filter((r) => next[r]).map((r) => ({ ...byName.get(next[r]), role: r }));
+    seats.set(role, { members, open: ROLES.filter((r) => !next[r]) });
+  }
   const out = [];
   for (const [name, roles] of Object.entries(LANES)) {
     if (taken.has(name)) continue;
-    const lanes = roles.filter((role) => open.includes(role));
-    for (const role of lanes.length ? lanes : open) out.push({ name, role });
+    for (const role of roles) if (seats.has(role)) out.push({ name, role, ...seats.get(role) });
   }
   return out;
 }
@@ -414,29 +424,21 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
   const lockFamily = lockFamilyOf(mine, theirs, state.taken, links);
   // The blind pick is chosen on its flexibility alone: the needs of an empty draft weigh nothing.
   const blindPhase = !mine.members.length && !theirs.members.length;
-  // A flexible member (picked without a role) can give its role to a free one of its own: the role it holds
-  // counts as open for a pick, and the pick moves the member to the free role.
-  const movable = new Map();
-  for (const m of mine.members)
-    for (const r of m.flex ?? []) if (r !== m.role && mine.open.includes(r) && !movable.has(m.role)) movable.set(m.role, { member: m, to: r });
-  const legal = candidates([...mine.open, ...movable.keys()], state.taken).filter((c) => !role || c.role === role);
+  const legal = candidates(mine, state.taken).filter((c) => !role || c.role === role);
   // The replies of the other side: each champion it could take next, once, with the role it would play. Ranked by
   // how much each would help that side now; the worst case of a pick runs the strongest of them and those that punish it.
-  const replyEntries = [...new Map(candidates(theirs.open, state.taken).map((reply) => [reply.name, reply])).values()].map((reply) => {
+  const replyEntries = [...new Map(candidates(theirs, state.taken).map((reply) => [reply.name, reply])).values()].map((reply) => {
     // Their reply is uncertain when it can still take several of their open roles.
     const roles = (LANES[reply.name] ?? []).filter((r) => theirs.open.includes(r));
     const member = roles.length >= 2 ? { name: reply.name, role: reply.role, flex: roles } : { name: reply.name, role: reply.role };
-    return { name: reply.name, member, proxy: standing([...theirs.members, member], mine.members, ctx) };
+    return { name: reply.name, member, members: reply.members, proxy: standing([...reply.members, member], mine.members, ctx) };
   });
   replyEntries.sort((a, b) => b.proxy - a.proxy || a.name.localeCompare(b.name));
   const strongest = new Set(replyEntries.slice(0, REPLIES).map((e) => e.name));
   const options = legal
     .map((c) => {
-    const move = mine.open.includes(c.role) ? null : movable.get(c.role);
-    const ownAfter = move
-      ? [...mine.members.map((m) => (m === move.member ? { ...m, role: move.to } : m)), { name: c.name, role: c.role }]
-      : [...mine.members, { name: c.name, role: c.role }];
-    const openAfter = move ? mine.open.filter((r) => r !== move.to) : mine.open.filter((role) => role !== c.role);
+    const ownAfter = [...c.members, { name: c.name, role: c.role }];
+    const openAfter = c.open.filter((role) => role !== c.role);
     const playable = (LANES[c.name] ?? []).filter((role) => openAfter.includes(role)).length;
     const flex = openAfter.length >= 2 ? WEIGHTS.flex * Math.max(0, playable - 1) : 0;
     let worst = Infinity;
@@ -444,7 +446,7 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
     // The worst reply: the replies of the strongest kind, and every reply that punishes this champion.
     const replies = replyEntries.filter((e) => e.name !== c.name && (strongest.has(e.name) || links.counter(c.name, e.name) < 0));
     if (!replies.length) worst = standing(ownAfter, theirs.members, ctx);
-    for (const reply of replies) worst = Math.min(worst, standing(ownAfter, [...theirs.members, reply.member], ctx));
+    for (const reply of replies) worst = Math.min(worst, standing(ownAfter, [...reply.members, reply.member], ctx));
     const reasons = reasonsFor({ name: c.name, role: c.role }, mine.members, theirs.members, ctx);
     const family = familyTerm(c, mine, lockFamily, links, blindPhase);
     if (family.reason) reasons.push(family.reason);
@@ -458,7 +460,7 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
     const check = blindPhase ? { total: 0, bad: [] } : checkTerm(ownAfter, theirs.members, ctx);
     if (check.total) reasons.push({ rule: "check", with: check.bad, saved: check.total });
     // A pick that breaks a rule of Shanei, or leaves one that no free champion can mend, is ranked after the others.
-    const breach = !blindPhase && (!structuralOk(c, mine, state.taken, links, champions, theirs.members) || check.bad.length > 0) ? WEIGHTS.breach : 0;
+    const breach = !blindPhase && (!structuralOk(c, c, state.taken, links, champions, theirs.members) || check.bad.length > 0) ? WEIGHTS.breach : 0;
     const score = blindPhase
       ? family.saved + 0.1 * flex
       : worst + flex + family.saved + answer + pull + check.total - breach;
