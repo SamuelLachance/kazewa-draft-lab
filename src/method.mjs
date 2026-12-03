@@ -1062,7 +1062,9 @@ export function compositionStatus(team, enemy, index, { plan = null, profiles = 
       add(team.mid ? "bad" : "todo", "shanei", `Hypercarry jungle : ${carry.name} veut un tank au mid.`, "sf-34");
   } else if (own.family) {
     const out = own.off.length === 1 ? own.off[0] : null;
-    const mix = out && ((own.family === "poke" && allIn(out.info)) || (own.family === "all-in" && pokeSide(out.info)));
+    // sf-6 allows the mix for an exceptional interaction between two champions: a good duo he names.
+    const excused = out && own.members.some((member) => member !== out && index.pair(member.name, out.name)?.good);
+    const mix = out && !excused && ((own.family === "poke" && allIn(out.info)) || (own.family === "all-in" && pokeSide(out.info)));
     if (out?.info.carry === 2) {
       // Still fixable while the place of its enchanter is open.
       const closedOff = Boolean(team.sup) && (out.role !== "top" || Boolean(team.jng));

@@ -1,6 +1,6 @@
 {
  "version": "2.5.0",
- "evaluatedAt": "2026-11-26T13:32:37.472Z",
+ "evaluatedAt": "2026-12-03T16:52:11.886Z",
  "memory": {
   "cases": 314,
   "decided": 304,
@@ -318,7 +318,7 @@
     "agreement": 0.49678434986273495,
     "low": 0.4924909228566402,
     "high": 0.5010782511467223,
-    "grid": "71ecc5fdfeeabb3e41be9ef6192a332b9ad8d5f5baf7c39bba1cc1dea543424c",
+    "grid": "0715f2274cf2fbcc29b3ae0d266695d4bfbc7cc0be3abfcaeb096c2475366528",
     "games": 60365,
     "from": "2021-01-01",
     "to": "2026-11-13",

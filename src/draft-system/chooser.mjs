@@ -67,6 +67,8 @@ export const WEIGHTS = Object.freeze({
   shaneiTodo: 1,
   shaneiDuo: 16,
   // The completion: the team a pick can still lead to, judged on the whole team (see completionValue).
+  noDuo: 50, // a pick after which no free champion gives the composition a documented duo without breaking a rule
+  spare: 20, // each separate clean completion short of COMPLETION_SPARE
   plan: 1,
   missingRole: 15, // a role the completion cannot fill with a champion of the pool
 });
@@ -76,6 +78,11 @@ const SHORTLIST = 30;
 const POOL_PER_ROLE = 3;
 // The replies the worst case of a pick runs: the strongest of them, besides those that punish the pick.
 const REPLIES = 20;
+// How many open roles the exact completion looks at, and the checker calls it may spend on one pick.
+const COMPLETION_ROLES = 2;
+const COMPLETION_CAP = 6000;
+// With picks and bans still to come, a composition needs this many separate ways to be completed without a broken rule.
+const COMPLETION_SPARE = 4;
 
 const LANE_CHAMPIONS = Object.keys(LANES);
 
@@ -327,17 +334,6 @@ function structuralOk(c, mine, taken, links, champions, enemy = []) {
   const openAfter = mine.open.filter((r) => r !== c.role);
   const info = (name) => links.info(name);
   const free = (name) => name !== c.name && !taken.has(name);
-  // The last role of the team needs a free champion that leaves no rule of Shanei's checker broken: the checker
-  // reads the whole team only once it is complete, so this looks one pick ahead (sf-1, sp-74, sp-48…).
-  if (openAfter.length === 1 && links.index) {
-    const last = openAfter[0];
-    const mended = LANE_CHAMPIONS.some((name) => {
-      if (!free(name) || !(LANES[name] ?? []).includes(last)) return false;
-      const status = compositionStatus(asTeam(team.concat([{ name, role: last }])), asTeam(enemy), links.index, { profiles: champions });
-      return !(status?.items ?? []).some((item) => item.state === "bad");
-    });
-    if (!mended) return false;
-  }
   // At most one immobile champion: two stack without counterplay (kp-67).
   if (team.filter((m) => (champions[m.name]?.immobile ?? 0) >= 2).length > 1) return false;
   // Four of one damage type: the last pick has to be the other type (sp-75, sr-5).
@@ -348,7 +344,8 @@ function structuralOk(c, mine, taken, links, champions, enemy = []) {
   }
   // A poke or disengage block never mixes with an engage or catch block (sf-6).
   const engage = team.filter((m) => [...links.families(m.name)].some((f) => f.startsWith("all-in"))).length;
-  const poke = team.filter((m) => ![...links.families(m.name)].some((f) => f.startsWith("all-in")) && (links.families(m.name).has("poke") || links.families(m.name).has("disengage"))).length;
+  // The rule allows an exceptional interaction: a poke pick with a documented duo in the composition is not a mix.
+  const poke = team.filter((m) => !team.some((x) => x !== m && links.strong(x.name, m.name)) && ![...links.families(m.name)].some((f) => f.startsWith("all-in")) && (links.families(m.name).has("poke") || links.families(m.name).has("disengage"))).length;
   if ((engage >= 2 && poke >= 1) || (poke >= 2 && engage >= 1)) return false;
   // A real tank in the block of four, while a block role is open (sp-74): a tank that is still free.
   if (team.length >= 3 && !team.some((m) => BLOCK.includes(m.role) && info(m.name)?.tank)) {
@@ -370,6 +367,39 @@ function structuralOk(c, mine, taken, links, champions, enemy = []) {
     }
   }
   return true;
+}
+
+/**
+ * What a composition with at most COMPLETION_ROLES open roles can still become with the champions left, read by the
+ * checker on the complete one: how many separate ways break no rule, and whether one of them has a documented duo.
+ * Past the cap the search answers that there is no problem, so it never condemns a pick it could not finish.
+ */
+function completion(own, open, taken, enemy, { links, champions }) {
+  const foe = asTeam(enemy);
+  let calls = 0;
+  const isClean = (list) => {
+    calls += 1;
+    return !(compositionStatus(asTeam(list), foe, links.index, { profiles: champions })?.items ?? []).some((item) => item.state === "bad");
+  };
+  const hasDuo = (list) => list.some((a, n) => list.slice(n + 1).some((b) => links.strong(a.name, b.name)));
+  const free = open.map((role) => LANE_CHAMPIONS.filter((name) => !taken.has(name) && LANES[name].includes(role)).map((name) => ({ name, role })));
+  const fills = !open.length ? [[]] : free[0].flatMap((x) => (open.length === 1 ? [[x]] : free[1].filter((y) => y.name !== x.name).map((y) => [x, y])));
+  // The fills that give a duo are few: they come first. Completions are counted once per champion used, because the
+  // other side can take a champion that several of them share. One open role is filled before anyone can take it.
+  const wanted = open.length === 2 ? COMPLETION_SPARE : 1;
+  const used = new Set();
+  let ways = 0;
+  let duo = false;
+  const lists = fills.map((fill) => ({ fill, list: [...own, ...fill] })).map((x) => ({ ...x, duo: hasDuo(x.list) }));
+  for (const x of [...lists.filter((l) => l.duo), ...lists.filter((l) => !l.duo)]) {
+    if (ways >= wanted) break;
+    if (calls >= COMPLETION_CAP) return { ways: wanted, duo: true };
+    if (x.fill.some((m) => used.has(m.name)) || !isClean(x.list)) continue;
+    ways += 1;
+    duo ||= x.duo;
+    for (const m of x.fill) used.add(m.name);
+  }
+  return { ways, duo, short: wanted - ways };
 }
 
 /** The reasons of one candidate: what its pick changes for its team, term by term. */
@@ -460,7 +490,11 @@ export function bestPick(picks, side, { champions, bans = [], links = NO_LINKS, 
     const check = blindPhase ? { total: 0, bad: [] } : checkTerm(ownAfter, theirs.members, ctx);
     if (check.total) reasons.push({ rule: "check", with: check.bad, saved: check.total });
     // A pick that breaks a rule of Shanei, or leaves one that no free champion can mend, is ranked after the others.
-    const breach = !blindPhase && (!structuralOk(c, c, state.taken, links, champions, theirs.members) || check.bad.length > 0) ? WEIGHTS.breach : 0;
+    let breach = !blindPhase && (check.bad.length > 0 || !structuralOk(c, c, state.taken, links, champions, theirs.members)) ? WEIGHTS.breach : 0;
+    if (!blindPhase && !breach && links.index && openAfter.length <= COMPLETION_ROLES) {
+      const reach = completion(ownAfter, openAfter, taken, theirs.members, ctx);
+      breach = !reach.ways ? WEIGHTS.breach : (reach.duo ? 0 : WEIGHTS.noDuo) + WEIGHTS.spare * (reach.short ?? 0);
+    }
     const score = blindPhase
       ? family.saved + 0.1 * flex
       : worst + flex + family.saved + answer + pull + check.total - breach;
