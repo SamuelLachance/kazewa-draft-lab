@@ -8,6 +8,9 @@ import {
   scoreboard,
   undo,
 } from "./src/draft-coach.mjs";
+import { indexMemory } from "./src/memory.mjs";
+import { indexMethod } from "./src/method.mjs";
+import { judgeDraft } from "./src/verdict.mjs";
 import { cardRelations } from "./src/relations.mjs";
 
 const $ = (selector) => document.querySelector(selector);
@@ -23,6 +26,7 @@ const ROLE_LABEL = { top: "Top", jng: "Jungle", mid: "Mid", bot: "ADC", sup: "Su
 const FALLBACK_PATCH = "16.21.1";
 let knowledge,
   coachBrain = null,
+  judgeData = null,
   championAssets,
   assetPatch = FALLBACK_PATCH,
   coach = createSession("first"),
@@ -141,6 +145,70 @@ function renderCoachGrid() {
     })
     .join("");
 }
+const SIDE_NAME = { blue: "l’équipe bleue", red: "l’équipe rouge" };
+// Kazewa's side: his verdict on this very draft, else his arguments, else his champion cards, else his draft grid.
+function kazewaOpinion(j) {
+  const rate = (basis) => {
+    const r = j.reliability?.[basis];
+    return r ? ` Mesuré : ${Math.round(r.agreement * 100)} % d’accord avec ses vrais avis.` : "";
+  };
+  const says = (list) => list.slice(0, 6);
+  if (j.lean.basis === "memory")
+    return { side: j.lean.side, from: "Il a jugé cette même draft dans une vidéo.", reasons: says((j.kazewa.reasons ?? []).map((text) => ({ text }))) };
+  if (j.lean.basis === "undecided")
+    return { side: "even", from: "Il a commenté cette même draft dans une vidéo, sans choisir.", reasons: says((j.kazewa.reasons ?? []).map((text) => ({ text }))) };
+  if (j.lean.basis === "arguments")
+    return { side: j.lean.side, from: `D’après ce qu’il a dit de ces champions dans d’autres drafts.${rate("arguments")}`, reasons: says(j.arguments.map((a) => ({ side: a.favours, text: a.detail }))) };
+  if (j.lean.basis === "cards")
+    return {
+      side: j.lean.side,
+      from: `D’après ses fiches champion.${rate("cards")}`,
+      reasons: says(j.cardReading.items.map((i) => ({
+        side: i.favours,
+        text: i.kind === "counter" ? `${i.other} prend le dessus sur ${i.champion}` : `${i.champion} et ${i.other} vont ${i.kind === "synergy" ? "bien" : "mal"} ensemble`,
+      }))),
+    };
+  const t = j.theory;
+  return {
+    side: t && t.confidence > 0 ? t.side : "even",
+    from: `D’après ses principes de draft.${rate("theory")}`,
+    reasons: says((t?.reasons ?? []).filter((r) => r.points).sort((a, b) => Math.abs(b.points) - Math.abs(a.points))),
+  };
+}
+function renderVerdict() {
+  const j = judgeDraft(coach.picks, judgeData);
+  const node = $("#coach-verdict");
+  if (j.status !== "complete") {
+    node.innerHTML = `<h2>Jugement impossible</h2><p>${esc(j.warnings?.[0] ?? "")}</p>`;
+    return;
+  }
+  const kazewa = kazewaOpinion(j);
+  const shanei = j.shanei
+    ? {
+        side: j.shanei.side,
+        from: `Sa note : bleu ${formatScore(j.shanei.blue.score)}, rouge ${formatScore(j.shanei.red.score)}.`,
+        reasons: ["blue", "red"].flatMap((side) =>
+          j.shanei[side].items.filter((i) => i.kind !== "remark").slice(0, 4).map((i) => ({ side, text: i.text, mark: i.kind === "fault" ? "−" : "+" })),
+        ),
+      }
+    : { side: "even", from: "Méthode non chargée.", reasons: [] };
+  const sides = [shanei.side, kazewa.side].filter((side) => side !== "even");
+  const same = sides.length > 0 && new Set(sides).size === 1;
+  const best = same ? sides[0] : "even";
+  const title = same ? `Meilleure draft : ${SIDE_NAME[best]}` : sides.length ? "Shanei et Kazewa ne sont pas d’accord" : "Drafts à égalité";
+  const why = same
+    ? sides.length === 2
+      ? "Shanei et Kazewa choisissent le même côté."
+      : `${shanei.side === "even" ? "Kazewa choisit ce côté ; Shanei ne départage pas" : "Shanei choisit ce côté ; Kazewa ne départage pas"}.`
+    : sides.length
+      ? "Chacun préfère une équipe différente."
+      : "Aucun des deux ne départage les équipes.";
+  const opinion = (name, o) =>
+    `<article class="opinion"><h3>${name}</h3><p class="choice" data-side="${o.side}">${o.side === "even" ? "Ne départage pas" : `Préfère ${SIDE_NAME[o.side]}`}</p><p class="from">${esc(o.from)}</p><ul>${o.reasons
+      .map((r) => `<li data-side="${esc(r.side ?? "")}">${r.side ? `<b>${r.side === "blue" ? "Bleu" : "Rouge"}${r.mark ? ` ${r.mark}` : ""}</b> ` : ""}${esc(r.text)}</li>`)
+      .join("")}</ul></article>`;
+  node.innerHTML = `<h2 data-side="${best}">${title}</h2><p>${why}</p><div class="opinions">${opinion("Shanei", shanei)}${opinion("Kazewa", kazewa)}</div><p class="from">Ce jugement note la construction des équipes. Il ne prédit pas le vainqueur de la partie.</p>`;
+}
 function renderCoach() {
   const step = currentStep(coach);
   for (const button of document.querySelectorAll("[data-seat]"))
@@ -155,7 +223,10 @@ function renderCoach() {
     : "Draft complète";
   $("#coach-blue").innerHTML = renderDraftSide("blue", step);
   $("#coach-red").innerHTML = renderDraftSide("red", step);
-  renderCoachGrid();
+  $(".filters").hidden = $("#coach-grid").hidden = !step;
+  $("#coach-verdict").hidden = Boolean(step);
+  if (step) renderCoachGrid();
+  else renderVerdict();
 }
 function acceptCoachAction(champion, role) {
   const name = normalizeChampion(champion, knowledge);
@@ -218,7 +289,7 @@ function bindEvents() {
 
 async function init() {
   try {
-    const [base, memory, config, assets, cards, data, method, draftValues] = await Promise.all([
+    const [base, memory, config, assets, cards, data, method, draftValues, model] = await Promise.all([
       getJSON("./data/knowledge.json"),
       getJSON("./data/memory-site.json", true),
       getJSON("./config.json", true),
@@ -227,6 +298,7 @@ async function init() {
       getJSON("./data/coach.json", true),
       getJSON("./data/method.json", true),
       getJSON("./data/draft-values.json", true),
+      getJSON("./data/model.json", true),
     ]);
     if (!base?.champions) throw Error("Les données ne peuvent pas être chargées.");
     knowledge = base;
@@ -234,6 +306,7 @@ async function init() {
     if (/^\d{1,2}\.\d{1,2}\.\d{1,2}$/.test(config?.assetPatch)) assetPatch = config.assetPatch;
     const relations = cards ? cardRelations(cards) : null;
     coachBrain = coachContext({ knowledge, memory, relations, data, method, draftValues });
+    judgeData = { knowledge, memory: memory?.cases ? indexMemory(memory) : null, model, relations, method: indexMethod(method) };
     renderCoach();
     bindEvents();
   } catch (error) {

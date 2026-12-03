@@ -258,6 +258,47 @@ button:disabled {
 .tile:disabled {
   opacity: 0.3;
 }
+.verdict {
+  overflow: auto;
+  padding: 8px 8px 24px;
+}
+.verdict h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.verdict [data-side="blue"],
+.verdict li[data-side="blue"] b {
+  color: var(--blue);
+}
+.verdict [data-side="red"],
+.verdict li[data-side="red"] b {
+  color: var(--red);
+}
+.verdict .opinions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 32px;
+  margin: 28px 0;
+}
+.verdict .choice {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.verdict .from {
+  color: var(--muted);
+  font-size: 13px;
+}
+.verdict ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 14px;
+}
+.verdict .opinions li {
+  color: var(--text);
+  margin-bottom: 8px;
+}
 #toast {
   position: fixed;
   left: 50%;
