@@ -2,177 +2,177 @@
  * The lanes with 1% lane rate or more on LoLalytics (last 30 days, Emerald+, all regions), most played first.
  * Updated: 2026-12-16 */
 export const LANES = {
-  "Aatrox": ["top","jng","mid"], // 84.52% 12.7% 1.9%
-  "Ahri": ["mid","top"], // 95.83% 2.49%
-  "Akali": ["mid","top"], // 67.76% 31.81%
-  "Akshan": ["mid","top","bot","sup"], // 86.44% 7.5% 4.7% 1.12%
-  "Alistar": ["sup"], // 98.68%
-  "Ambessa": ["top","jng","mid"], // 80.01% 14.62% 4.93%
-  "Amumu": ["jng","sup"], // 73.57% 25.72%
-  "Anivia": ["mid","top","sup","bot"], // 62.83% 20.38% 13.89% 2.86%
-  "Annie": ["mid","sup","top","bot"], // 83.35% 10.23% 4.79% 1.57%
-  "Aphelios": ["bot"], // 98.71%
-  "Ashe": ["bot","sup","top","mid"], // 85.81% 11.9% 1.16% 1.1%
-  "Aurelion Sol": ["mid","bot","top","jng","sup"], // 63.81% 25.19% 5.98% 2.93% 2.08%
-  "Aurora": ["mid","top","bot"], // 77.01% 19.92% 2.34%
-  "Azir": ["mid","top","bot"], // 88.45% 8.88% 2.17%
+  "Aatrox": ["top","jng","mid"], // 84.42% 12.78% 1.91%
+  "Ahri": ["mid","top"], // 95.84% 2.49%
+  "Akali": ["mid","top"], // 67.73% 31.84%
+  "Akshan": ["mid","top","bot","sup"], // 86.36% 7.52% 4.73% 1.13%
+  "Alistar": ["sup"], // 98.66%
+  "Ambessa": ["top","jng","mid"], // 79.97% 14.67% 4.93%
+  "Amumu": ["jng","sup"], // 73.41% 25.88%
+  "Anivia": ["mid","top","sup","bot"], // 62.76% 20.39% 13.95% 2.86%
+  "Annie": ["mid","sup","top","bot"], // 83.41% 10.16% 4.79% 1.59%
+  "Aphelios": ["bot"], // 98.7%
+  "Ashe": ["bot","sup","top","mid"], // 85.75% 11.95% 1.16% 1.11%
+  "Aurelion Sol": ["mid","bot","top","jng","sup"], // 63.78% 25.22% 5.96% 2.94% 2.1%
+  "Aurora": ["mid","top","bot"], // 77.05% 19.88% 2.33%
+  "Azir": ["mid","top","bot"], // 88.45% 8.86% 2.18%
   "Bard": ["sup"], // 99.62%
-  "Bel'Veth": ["jng"], // 98.09%
+  "Bel'Veth": ["jng"], // 98.1%
   "Blitzcrank": ["sup"], // 99.33%
-  "Brand": ["sup","mid","bot","top","jng"], // 58.14% 15.23% 13.1% 7.2% 6.33%
+  "Brand": ["sup","mid","bot","top","jng"], // 58.09% 15.25% 13.14% 7.21% 6.32%
   "Braum": ["sup"], // 99.83%
-  "Briar": ["jng","top","mid","sup"], // 88.98% 5.33% 3.91% 1.22%
+  "Briar": ["jng","top","mid","sup"], // 88.93% 5.35% 3.94% 1.22%
   "Caitlyn": ["bot"], // 98.43%
-  "Camille": ["top","sup","jng","mid"], // 75.66% 20.66% 2.06% 1.46%
-  "Cassiopeia": ["mid","top","bot"], // 64.8% 20.82% 13.52%
-  "Cho'Gath": ["jng","top","mid","sup"], // 58.4% 33.37% 5.6% 1.77%
-  "Corki": ["bot","mid","top"], // 88.05% 6.63% 4.99%
-  "Darius": ["top","jng","mid"], // 85.26% 12.92% 1%
-  "Diana": ["mid","jng","top"], // 50.41% 46.56% 2.45%
-  "Dr. Mundo": ["top","jng","mid"], // 74.54% 22.48% 1.88%
-  "Draven": ["bot","top","mid"], // 95.83% 2.47% 1.36%
+  "Camille": ["top","sup","jng","mid"], // 75.61% 20.69% 2.06% 1.47%
+  "Cassiopeia": ["mid","top","bot"], // 64.56% 20.96% 13.61%
+  "Cho'Gath": ["jng","top","mid","sup"], // 58.25% 33.46% 5.64% 1.78%
+  "Corki": ["bot","mid","top"], // 88.12% 6.6% 4.94%
+  "Darius": ["top","jng","mid"], // 85.3% 12.87% 1.01%
+  "Diana": ["mid","jng","top"], // 50.45% 46.55% 2.42%
+  "Dr. Mundo": ["top","jng","mid"], // 74.54% 22.46% 1.88%
+  "Draven": ["bot","top","mid"], // 95.83% 2.45% 1.38%
   "Ekko": ["mid","jng","top","bot"], // 53.25% 42.2% 2.67% 1.01%
-  "Elise": ["jng","sup","top","mid"], // 75.16% 20.17% 3.42% 1.15%
+  "Elise": ["jng","sup","top","mid"], // 75.1% 20.2% 3.44% 1.16%
   "Evelynn": ["jng","sup"], // 96.93% 1.53%
-  "Ezreal": ["bot","mid","sup","top"], // 77.78% 18.97% 1.91% 1.12%
-  "Fiddlesticks": ["jng","sup","top","mid"], // 70.91% 16.27% 9.71% 2.91%
-  "Fiora": ["top","mid"], // 96.62% 1.8%
-  "Fizz": ["mid","jng","top","sup"], // 83.88% 11.51% 2.83% 1.21%
-  "Galio": ["mid","sup","top"], // 72.62% 20.7% 6.2%
-  "Gangplank": ["top","mid"], // 92.56% 7%
-  "Garen": ["top","mid"], // 92.71% 6.13%
-  "Gnar": ["top"], // 98.54%
-  "Gragas": ["top","jng","mid","sup"], // 62.32% 20.11% 11.99% 5.33%
-  "Graves": ["jng","top"], // 97.75% 1.33%
-  "Gwen": ["top","jng","mid"], // 65.37% 23.45% 10.46%
+  "Ezreal": ["bot","mid","sup","top"], // 77.27% 19.44% 1.93% 1.13%
+  "Fiddlesticks": ["jng","sup","top","mid"], // 70.88% 16.3% 9.71% 2.91%
+  "Fiora": ["top","mid"], // 96.61% 1.82%
+  "Fizz": ["mid","jng","top","sup"], // 83.87% 11.54% 2.83% 1.2%
+  "Galio": ["mid","sup","top"], // 72.38% 20.95% 6.19%
+  "Gangplank": ["top","mid"], // 92.56% 7.01%
+  "Garen": ["top","mid"], // 92.72% 6.13%
+  "Gnar": ["top"], // 98.51%
+  "Gragas": ["top","jng","mid","sup"], // 62.2% 20.17% 12.09% 5.29%
+  "Graves": ["jng","top"], // 97.76% 1.32%
+  "Gwen": ["top","jng","mid"], // 65.18% 23.53% 10.55%
   "Hecarim": ["jng"], // 99.72%
-  "Heimerdinger": ["top","mid","sup","bot"], // 68.41% 14.56% 8.86% 7.22%
-  "Hwei": ["mid","bot","sup","top"], // 68.63% 18.05% 11.28% 2%
-  "Illaoi": ["top","mid"], // 96.77% 2.41%
-  "Irelia": ["top","mid","bot"], // 62.04% 36.21% 1.62%
-  "Ivern": ["jng","sup","top","mid"], // 77.71% 12.44% 7.2% 2.42%
+  "Heimerdinger": ["top","mid","sup","bot"], // 68.4% 14.62% 8.82% 7.19%
+  "Hwei": ["mid","bot","sup","top"], // 68.5% 18.19% 11.27% 2%
+  "Illaoi": ["top","mid"], // 96.78% 2.42%
+  "Irelia": ["top","mid","bot"], // 61.96% 36.28% 1.63%
+  "Ivern": ["jng","sup","top","mid"], // 77.63% 12.42% 7.25% 2.48%
   "Janna": ["sup"], // 99.09%
-  "Jarvan IV": ["jng","sup"], // 94.18% 4.18%
-  "Jax": ["top","jng","mid","sup"], // 86.85% 10.57% 1.21% 1.14%
-  "Jayce": ["top","jng","mid"], // 52.28% 40.61% 6.4%
+  "Jarvan IV": ["jng","sup"], // 94.21% 4.16%
+  "Jax": ["top","jng","mid","sup"], // 86.81% 10.59% 1.22% 1.14%
+  "Jayce": ["top","jng","mid"], // 51.93% 41% 6.36%
   "Jhin": ["bot"], // 98.12%
   "Jinx": ["bot"], // 99.61%
-  "K'Sante": ["top","mid","sup"], // 95.54% 2.49% 1.6%
+  "K'Sante": ["top","mid","sup"], // 95.51% 2.52% 1.6%
   "Kai'Sa": ["bot","mid"], // 97.4% 1.21%
-  "Kalista": ["bot","top","mid"], // 90.37% 6.79% 2.47%
-  "Karma": ["sup","top","mid"], // 95.49% 2.46% 1.88%
-  "Karthus": ["jng","bot","mid","top","sup"], // 60.48% 27.03% 6.81% 4.19% 1.49%
-  "Kassadin": ["mid","top"], // 94.23% 5.14%
-  "Katarina": ["mid","bot","top"], // 84.98% 12.12% 2%
-  "Kayle": ["top","mid","sup"], // 80.88% 16.32% 1.25%
-  "Kayn": ["jng","top"], // 95.42% 4.04%
-  "Kennen": ["top","mid","bot","sup"], // 76.38% 12.81% 7.68% 3.04%
-  "Kha'Zix": ["jng"], // 99.53%
-  "Kindred": ["jng","bot"], // 97.45% 1.32%
-  "Kled": ["top","mid","sup"], // 91.87% 5.37% 1.66%
-  "Kog'Maw": ["bot","mid","top","sup"], // 78.22% 15.45% 4.33% 1.56%
-  "LeBlanc": ["mid","sup","top"], // 84.3% 12.66% 2.59%
-  "Lee Sin": ["jng","sup","top"], // 96.41% 1.51% 1.17%
+  "Kalista": ["bot","top","mid"], // 90.36% 6.79% 2.48%
+  "Karma": ["sup","top","mid"], // 95.49% 2.47% 1.87%
+  "Karthus": ["jng","bot","mid","top","sup"], // 60.47% 27.13% 6.76% 4.16% 1.48%
+  "Kassadin": ["mid","top"], // 94.2% 5.17%
+  "Katarina": ["mid","bot","top"], // 84.95% 12.17% 1.99%
+  "Kayle": ["top","mid","sup"], // 80.87% 16.33% 1.24%
+  "Kayn": ["jng","top"], // 95.4% 4.06%
+  "Kennen": ["top","mid","bot","sup"], // 75.84% 12.74% 8.33% 3.01%
+  "Kha'Zix": ["jng"], // 99.52%
+  "Kindred": ["jng","bot"], // 97.46% 1.3%
+  "Kled": ["top","mid","sup"], // 91.84% 5.38% 1.67%
+  "Kog'Maw": ["bot","mid","top","sup"], // 78.42% 15.33% 4.28% 1.54%
+  "LeBlanc": ["mid","sup","top"], // 84.21% 12.73% 2.6%
+  "Lee Sin": ["jng","sup","top"], // 96.4% 1.51% 1.17%
   "Leona": ["sup"], // 99.63%
   "Lillia": ["jng"], // 98.92%
-  "Lissandra": ["mid","top","sup"], // 87.47% 8.64% 3.13%
-  "Locke": ["mid","jng","top","sup","bot"], // 82.79% 11.97% 2.53% 1.46% 1.25%
-  "Lucian": ["bot","mid","top"], // 94.6% 3.79% 1.49%
-  "Lulu": ["sup"], // 99.36%
-  "Lux": ["sup","mid","bot"], // 56.11% 36.18% 7.12%
-  "Malphite": ["top","jng","mid","sup"], // 80.2% 8.24% 8.13% 3.23%
-  "Malzahar": ["mid","top","bot","sup"], // 86.06% 9.18% 3.28% 1.27%
-  "Maokai": ["sup","top","jng"], // 61.77% 19.2% 18.31%
-  "Master Yi": ["jng","top","mid","bot","sup"], // 88.41% 7.59% 1.56% 1.43% 1%
-  "Mel": ["mid","bot","sup","top"], // 56.4% 31.36% 11.19% 1.04%
+  "Lissandra": ["mid","top","sup"], // 87.46% 8.64% 3.13%
+  "Locke": ["mid","jng","top","sup","bot"], // 82.69% 12.07% 2.54% 1.45% 1.26%
+  "Lucian": ["bot","mid","top"], // 94.63% 3.76% 1.49%
+  "Lulu": ["sup"], // 99.35%
+  "Lux": ["sup","mid","bot"], // 56.04% 36.21% 7.16%
+  "Malphite": ["top","jng","mid","sup"], // 80.16% 8.24% 8.14% 3.25%
+  "Malzahar": ["mid","top","bot","sup"], // 86.06% 9.19% 3.29% 1.27%
+  "Maokai": ["sup","top","jng"], // 61.92% 19.21% 18.16%
+  "Master Yi": ["jng","top","mid","bot","sup"], // 88.45% 7.56% 1.56% 1.43% 1%
+  "Mel": ["mid","bot","sup","top"], // 56.36% 31.6% 10.98% 1.05%
   "Milio": ["sup"], // 99.88%
   "Miss Fortune": ["bot","sup"], // 95.59% 3.31%
-  "Mordekaiser": ["top","jng","mid"], // 91.21% 5.65% 2.34%
-  "Morgana": ["sup","mid","jng","top"], // 84.41% 6.93% 6.27% 1.65%
-  "Naafiri": ["jng","mid","top"], // 78.46% 14.67% 5.54%
+  "Mordekaiser": ["top","jng","mid"], // 91.19% 5.65% 2.35%
+  "Morgana": ["sup","mid","jng","top"], // 84.39% 6.92% 6.28% 1.66%
+  "Naafiri": ["jng","mid","top"], // 78.34% 14.77% 5.55%
   "Nami": ["sup"], // 99.9%
-  "Nasus": ["top","mid","jng","sup"], // 82.32% 12.84% 3.14% 1.4%
-  "Nautilus": ["sup"], // 98.35%
-  "Neeko": ["sup","mid","top","jng","bot"], // 77.02% 13.02% 4.96% 3.8% 1.2%
-  "Nidalee": ["jng","sup","top","mid"], // 88.51% 7.16% 2.67% 1.24%
-  "Nilah": ["bot"], // 98.55%
-  "Nocturne": ["jng","top"], // 97.05% 1.71%
-  "Nunu & Willump": ["jng","mid","sup"], // 80.07% 13.3% 5.39%
-  "Olaf": ["top","jng","mid","bot"], // 87% 9.29% 1.76% 1.68%
-  "Orianna": ["mid","sup","top","bot"], // 96.63% 1.32% 1.01% 1.01%
-  "Ornn": ["top","mid","sup"], // 96.18% 1.62% 1.41%
-  "Pantheon": ["top","sup","jng","mid"], // 39.25% 38.91% 10.73% 10.5%
-  "Poppy": ["sup","top","jng"], // 54.63% 32.78% 11.74%
+  "Nasus": ["top","mid","jng","sup"], // 82.31% 12.82% 3.16% 1.41%
+  "Nautilus": ["sup"], // 98.33%
+  "Neeko": ["sup","mid","top","jng","bot"], // 76.75% 13.11% 5.07% 3.84% 1.23%
+  "Nidalee": ["jng","sup","top","mid"], // 88.43% 7.21% 2.69% 1.26%
+  "Nilah": ["bot"], // 98.57%
+  "Nocturne": ["jng","top"], // 97.03% 1.73%
+  "Nunu & Willump": ["jng","mid","sup"], // 80.05% 13.3% 5.4%
+  "Olaf": ["top","jng","mid","bot"], // 86.98% 9.3% 1.75% 1.71%
+  "Orianna": ["mid","sup","top","bot"], // 96.59% 1.34% 1.02% 1.02%
+  "Ornn": ["top","mid","sup"], // 96.14% 1.63% 1.42%
+  "Pantheon": ["top","sup","jng","mid"], // 39.22% 38.99% 10.65% 10.52%
+  "Poppy": ["sup","top","jng"], // 54.52% 32.89% 11.72%
   "Pyke": ["sup"], // 99.1%
-  "Qiyana": ["jng","mid","top","sup"], // 69.08% 26.4% 2.48% 1.6%
-  "Quinn": ["top","jng","mid","sup","bot"], // 44.57% 40.53% 10.69% 2.48% 1.74%
-  "Rakan": ["sup"], // 98.95%
-  "Rammus": ["jng","sup","top"], // 91.36% 4.84% 3.26%
-  "Rek'Sai": ["jng","top","sup","mid"], // 89.79% 7.54% 1.44% 1.15%
-  "Rell": ["sup"], // 99.43%
-  "Renata Glasc": ["sup"], // 99.7%
-  "Renekton": ["top","mid"], // 95.58% 4.16%
-  "Rengar": ["jng","top","sup"], // 91.04% 5.74% 2.25%
-  "Riven": ["top","mid","jng","bot"], // 74.8% 17.43% 4.89% 2.49%
-  "Rumble": ["top","mid","jng","sup"], // 83.69% 7.61% 6.49% 1.96%
-  "Ryze": ["mid","top","bot"], // 75.68% 22.74% 1.16%
+  "Qiyana": ["jng","mid","top","sup"], // 68.85% 26.57% 2.5% 1.62%
+  "Quinn": ["top","jng","mid","sup","bot"], // 44.78% 40.36% 10.66% 2.46% 1.74%
+  "Rakan": ["sup"], // 98.91%
+  "Rammus": ["jng","sup","top"], // 91.38% 4.82% 3.25%
+  "Rek'Sai": ["jng","top","sup","mid"], // 89.78% 7.55% 1.42% 1.16%
+  "Rell": ["sup"], // 99.44%
+  "Renata Glasc": ["sup"], // 99.69%
+  "Renekton": ["top","mid"], // 95.56% 4.17%
+  "Rengar": ["jng","top","sup"], // 91.09% 5.71% 2.24%
+  "Riven": ["top","mid","jng","bot"], // 74.67% 17.53% 4.9% 2.52%
+  "Rumble": ["top","mid","jng","sup"], // 83.66% 7.68% 6.45% 1.96%
+  "Ryze": ["mid","top","bot"], // 75.66% 22.76% 1.17%
   "Samira": ["bot"], // 99.02%
-  "Sejuani": ["jng","top","sup","mid"], // 84.25% 11.57% 2.49% 1.63%
-  "Senna": ["sup","bot"], // 92.72% 6.5%
-  "Seraphine": ["sup","bot","mid"], // 91.67% 6.41% 1.78%
-  "Sett": ["top","sup","mid"], // 92.45% 3.26% 2.9%
-  "Shaco": ["jng","sup","top"], // 77.06% 20.5% 1.99%
-  "Shen": ["top","sup","jng","mid"], // 76.4% 14.21% 7.68% 1.33%
-  "Shyvana": ["jng","top"], // 94.39% 5.02%
-  "Singed": ["top","mid","sup","jng","bot"], // 84.42% 8.72% 3.53% 1.91% 1.41%
-  "Sion": ["top","jng","mid","sup"], // 51.69% 34.39% 10.03% 3.06%
-  "Sivir": ["bot"], // 99%
-  "Skarner": ["jng","sup","top"], // 74.76% 12.88% 11.66%
-  "Smolder": ["bot","mid","top"], // 88.15% 7.49% 4.22%
+  "Sejuani": ["jng","top","sup","mid"], // 84.2% 11.61% 2.48% 1.65%
+  "Senna": ["sup","bot"], // 92.67% 6.55%
+  "Seraphine": ["sup","bot","mid"], // 91.64% 6.43% 1.8%
+  "Sett": ["top","sup","mid"], // 92.44% 3.26% 2.92%
+  "Shaco": ["jng","sup","top"], // 77.01% 20.56% 1.99%
+  "Shen": ["top","sup","jng","mid"], // 76.45% 14.27% 7.58% 1.34%
+  "Shyvana": ["jng","top"], // 94.43% 4.98%
+  "Singed": ["top","mid","sup","jng","bot"], // 84.41% 8.76% 3.51% 1.9% 1.42%
+  "Sion": ["top","jng","mid","sup"], // 50.39% 35.95% 9.84% 3.01%
+  "Sivir": ["bot"], // 98.99%
+  "Skarner": ["jng","sup","top"], // 74.77% 12.9% 11.64%
+  "Smolder": ["bot","mid","top"], // 88.24% 7.43% 4.19%
   "Sona": ["sup"], // 99.35%
-  "Soraka": ["sup","top"], // 98.16% 1.06%
-  "Swain": ["sup","bot","mid","top"], // 55.52% 20.42% 13.14% 10.87%
-  "Sylas": ["mid","jng","sup","top"], // 43.65% 40.11% 8.21% 7.64%
-  "Syndra": ["mid","bot","sup","top"], // 87.85% 8.63% 2.13% 1.38%
-  "Tahm Kench": ["sup","top","bot","mid"], // 51.7% 42.92% 3.76% 1.3%
-  "Taliyah": ["jng","mid","bot","sup","top"], // 46.83% 40.54% 7.96% 3.52% 1.16%
-  "Talon": ["jng","mid","top"], // 74.12% 24.52% 1.06%
-  "Taric": ["sup","jng","top"], // 96.05% 2.05% 1.15%
-  "Teemo": ["top","jng","sup","bot","mid"], // 73.75% 10.36% 9.09% 4.37% 2.43%
+  "Soraka": ["sup","top"], // 98.16% 1.07%
+  "Swain": ["sup","bot","mid","top"], // 55.49% 20.44% 13.14% 10.87%
+  "Sylas": ["mid","jng","sup","top"], // 43.68% 40.07% 8.24% 7.63%
+  "Syndra": ["mid","bot","sup","top"], // 87.76% 8.7% 2.15% 1.37%
+  "Tahm Kench": ["sup","top","bot","mid"], // 51.68% 42.94% 3.77% 1.29%
+  "Taliyah": ["jng","mid","bot","sup","top"], // 46.8% 40.59% 7.95% 3.51% 1.16%
+  "Talon": ["jng","mid","top"], // 74.16% 24.49% 1.06%
+  "Taric": ["sup","jng","top"], // 96.08% 2.03% 1.15%
+  "Teemo": ["top","jng","sup","bot","mid"], // 73.75% 10.36% 9.05% 4.42% 2.43%
   "Thresh": ["sup"], // 99.7%
-  "Tristana": ["bot","mid","top"], // 87.96% 9.19% 2.6%
-  "Trundle": ["top","jng","sup"], // 67% 28.08% 3.84%
-  "Tryndamere": ["top","mid","jng"], // 82.63% 10.09% 6.67%
-  "Twisted Fate": ["mid","sup","top","bot"], // 88.83% 4.18% 3.97% 2.7%
-  "Twitch": ["bot","sup","mid","jng"], // 87.96% 5.19% 4.21% 2.23%
-  "Udyr": ["jng","top","mid"], // 75.87% 22.01% 1.58%
-  "Urgot": ["top","mid","jng"], // 95.29% 1.95% 1.35%
-  "Varus": ["bot","top","mid"], // 82.77% 11.72% 4.71%
-  "Vayne": ["bot","top","mid","jng"], // 68.56% 27.62% 2.03% 1.56%
-  "Veigar": ["mid","bot","sup","top"], // 68.34% 20.61% 7.53% 3.49%
-  "Vel'Koz": ["sup","mid","bot","top"], // 57.58% 21.87% 17.97% 2.51%
-  "Vex": ["mid","sup","top","bot"], // 93.96% 2.53% 2.44% 1.05%
-  "Vi": ["jng","sup","top"], // 95.95% 1.72% 1.25%
-  "Viego": ["jng","mid","top"], // 96.1% 1.96% 1.04%
-  "Viktor": ["mid","bot","top"], // 83.11% 13.79% 2.76%
-  "Vladimir": ["mid","top","bot"], // 71.31% 20.78% 7.8%
-  "Volibear": ["top","jng","mid"], // 77.01% 19.07% 3.32%
-  "Warwick": ["jng","top","mid"], // 65.26% 33.23% 1.04%
-  "Wukong": ["jng","top","sup"], // 86.48% 11.3% 1.03%
+  "Tristana": ["bot","mid","top"], // 88.02% 9.16% 2.59%
+  "Trundle": ["top","jng","sup"], // 67.1% 27.97% 3.85%
+  "Tryndamere": ["top","mid","jng"], // 82.6% 10.1% 6.69%
+  "Twisted Fate": ["mid","sup","top","bot"], // 88.74% 4.23% 3.97% 2.73%
+  "Twitch": ["bot","sup","mid","jng"], // 87.96% 5.16% 4.23% 2.23%
+  "Udyr": ["jng","top","mid"], // 75.84% 22.02% 1.59%
+  "Urgot": ["top","mid","jng"], // 95.28% 1.97% 1.35%
+  "Varus": ["bot","top","mid"], // 82.88% 11.66% 4.67%
+  "Vayne": ["bot","top","mid","jng"], // 68.73% 27.43% 2.05% 1.56%
+  "Veigar": ["mid","bot","sup","top"], // 68.34% 20.63% 7.5% 3.5%
+  "Vel'Koz": ["sup","mid","bot","top"], // 57.53% 21.83% 18.06% 2.51%
+  "Vex": ["mid","sup","top","bot"], // 93.93% 2.54% 2.45% 1.06%
+  "Vi": ["jng","sup","top"], // 95.96% 1.72% 1.24%
+  "Viego": ["jng","mid","top"], // 96.07% 1.97% 1.05%
+  "Viktor": ["mid","bot","top"], // 83.22% 13.69% 2.76%
+  "Vladimir": ["mid","top","bot"], // 71.24% 20.81% 7.84%
+  "Volibear": ["top","jng","mid"], // 77.02% 19.05% 3.33%
+  "Warwick": ["jng","top","mid"], // 65.24% 33.25% 1.05%
+  "Wukong": ["jng","top","sup"], // 86.42% 11.35% 1.03%
   "Xayah": ["bot"], // 99.55%
-  "Xerath": ["mid","sup","bot"], // 54.08% 37.08% 8.47%
-  "Xin Zhao": ["jng","top","mid"], // 87.91% 6.83% 3.89%
-  "Yasuo": ["mid","top","bot"], // 60.22% 23.43% 15.83%
-  "Yone": ["top","mid","bot"], // 48.85% 48.83% 1.71%
-  "Yorick": ["top","mid","jng"], // 93.86% 3.53% 1.94%
+  "Xerath": ["mid","sup","bot"], // 54.04% 37.09% 8.51%
+  "Xin Zhao": ["jng","top","mid"], // 87.89% 6.82% 3.91%
+  "Yasuo": ["mid","top","bot"], // 60.24% 23.35% 15.88%
+  "Yone": ["mid","top","bot"], // 48.89% 48.79% 1.72%
+  "Yorick": ["top","mid","jng"], // 93.86% 3.53% 1.95%
   "Yunara": ["bot"], // 99.57%
   "Yuumi": ["sup"], // 99.91%
-  "Zaahen": ["top","jng","mid"], // 70.68% 27.32% 1.24%
-  "Zac": ["jng","top","sup","mid"], // 73.46% 14.35% 8.19% 3.85%
-  "Zed": ["mid","jng","top"], // 67.64% 23.04% 7.45%
+  "Zaahen": ["top","jng","mid"], // 70.55% 27.45% 1.24%
+  "Zac": ["jng","top","sup","mid"], // 73.39% 14.42% 8.16% 3.88%
+  "Zed": ["mid","jng","top"], // 67.62% 23.05% 7.47%
   "Zeri": ["bot","mid"], // 97.21% 1.27%
-  "Ziggs": ["bot","mid","sup"], // 74.24% 21.59% 3.41%
-  "Zilean": ["sup","mid","top"], // 85.96% 6.79% 6.42%
-  "Zoe": ["mid","sup","top","bot"], // 71.09% 21.56% 6.12% 1.2%
-  "Zyra": ["sup","jng","bot","mid"], // 53.82% 40.78% 2.59% 2.32%
+  "Ziggs": ["bot","mid","sup"], // 74.17% 21.7% 3.38%
+  "Zilean": ["sup","mid","top"], // 85.93% 6.79% 6.44%
+  "Zoe": ["mid","sup","top","bot"], // 71.07% 21.55% 6.15% 1.2%
+  "Zyra": ["sup","jng","bot","mid"], // 53.88% 40.69% 2.62% 2.32%
 };
